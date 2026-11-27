@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -39,12 +39,17 @@ const slides = [
   },
 ];
 
-export default function HeroSlider() {
-  const [mounted, setMounted] = useState(false);
+// `useSyncExternalStore` lets us render `false` on the server and during
+// hydration (matching the server HTML), then flip to `true` afterwards —
+// without a setState call inside an effect.
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export default function HeroSlider() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   return (
     <section className="hero">

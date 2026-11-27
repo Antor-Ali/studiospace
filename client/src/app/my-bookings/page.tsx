@@ -43,8 +43,9 @@ export default function MyBookingsPage() {
 
   const fetchBookings = useCallback(async () => {
     try {
-      setLoading(true);
-
+      // No synchronous setState here: `loading` already starts as true, and
+      // this callback is invoked from an effect (callers that want the
+      // loading skeleton set it themselves before calling).
       const response = await fetch(`${API_URL}/bookings/mine`, {
         credentials: "include",
       });
@@ -77,6 +78,11 @@ export default function MyBookingsPage() {
       return;
     }
 
+    // Mount-time data fetch: every setState in fetchBookings happens after
+    // `await`, so nothing runs synchronously in this effect (the lint rule
+    // cannot model async boundaries). The function is shared with
+    // cancelBooking, so it must stay at component scope.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchBookings();
   }, [authLoading, user, router, fetchBookings]);
 
@@ -103,6 +109,7 @@ export default function MyBookingsPage() {
       }
 
       toast.success("Booking cancelled successfully.");
+      setLoading(true);
       fetchBookings();
     } catch (error) {
       toast.error(

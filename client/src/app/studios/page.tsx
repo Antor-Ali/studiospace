@@ -37,9 +37,8 @@ export default function ExploreStudiosPage() {
 
   const fetchStudios = useCallback(async () => {
     try {
-      setLoading(true);
-      setError("");
-
+      // No synchronous setState here: `loading` starts as true and `error`
+      // starts empty, and this callback is only invoked from an effect.
       const response = await fetch(`${API_URL}/studios`);
 
       const data = await response.json();
@@ -61,6 +60,11 @@ export default function ExploreStudiosPage() {
   }, []);
 
   useEffect(() => {
+    // Mount-time data fetch: every setState in fetchStudios happens after
+    // `await`, so nothing runs synchronously in this effect (the lint rule
+    // cannot model async boundaries). The function is shared with the
+    // "Try Again" button, so it must stay at component scope.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchStudios();
   }, [fetchStudios]);
 

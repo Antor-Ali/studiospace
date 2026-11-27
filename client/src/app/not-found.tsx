@@ -17,11 +17,11 @@ export default function NotFound() {
       </h1>
 
       <h2 className="mt-4 text-2xl font-bold text-gray-800 dark:text-gray-100">
-        This studio doesn't exist!
+        This studio doesn&apos;t exist!
       </h2>
 
       <p className="mt-3 max-w-md text-gray-600 dark:text-gray-400">
-        Looks like you've wandered off the set. The page you're
+        Looks like you&apos;ve wandered off the set. The page you&apos;re
         looking for may have been moved or no longer exists.
       </p>
 

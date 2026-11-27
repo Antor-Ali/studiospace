@@ -42,8 +42,9 @@ export default function HostDashboardPage() {
 
   const fetchHostBookings = useCallback(async () => {
     try {
-      setLoading(true);
-
+      // No synchronous setState here: `loading` already starts as true, and
+      // this callback is invoked from an effect (callers that want the
+      // loading skeleton set it themselves before calling).
       const response = await fetch(`${API_URL}/bookings/host`, {
         credentials: "include",
       });
@@ -76,6 +77,11 @@ export default function HostDashboardPage() {
       return;
     }
 
+    // Mount-time data fetch: every setState in fetchHostBookings happens
+    // after `await`, so nothing runs synchronously in this effect (the lint
+    // rule cannot model async boundaries). The function is shared with
+    // updateStatus, so it must stay at component scope.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchHostBookings();
   }, [authLoading, user, router, fetchHostBookings]);
 
@@ -105,6 +111,7 @@ export default function HostDashboardPage() {
       }
 
       toast.success(data.message || "Booking updated.");
+      setLoading(true);
       await fetchHostBookings();
     } catch (error) {
       toast.error(

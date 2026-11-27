@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -32,42 +32,43 @@ export default function MyListingsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
-  const fetchMyStudios = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const response = await fetch(`${API_URL}/studios/mine`, {
-        credentials: "include",
-      });
-
-      if (response.status === 401) {
-        router.push("/login");
-        return;
-      }
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to load listings.");
-      }
-
-      setStudios(data.studios || []);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to load listings."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
-
   useEffect(() => {
     if (!authLoading && user) {
+      // Fetch defined inside the effect (React's documented pattern): all
+      // setState calls happen after `await`, never synchronously in the
+      // effect body itself.
+      const fetchMyStudios = async () => {
+        try {
+          const response = await fetch(`${API_URL}/studios/mine`, {
+            credentials: "include",
+          });
+
+          if (response.status === 401) {
+            router.push("/login");
+            return;
+          }
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to load listings.");
+          }
+
+          setStudios(data.studios || []);
+        } catch (error) {
+          toast.error(
+            error instanceof Error ? error.message : "Unable to load listings."
+          );
+        } finally {
+          setLoading(false);
+        }
+      };
+
       fetchMyStudios();
     } else if (!authLoading && !user) {
       router.push("/login");
     }
-  }, [authLoading, user, fetchMyStudios, router]);
+  }, [authLoading, user, router]);
 
   const deleteStudio = async (id: string) => {
     try {

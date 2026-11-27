@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useSyncExternalStore, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 const API_URL = (
@@ -12,11 +12,15 @@ const API_URL = (
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [currentYear, setCurrentYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  // The year is external data: read it on the client only (after hydration)
+  // so the prerendered HTML never bakes in a stale year, and without a
+  // setState call inside an effect. The server snapshot stays "" to match
+  // the prerendered markup, exactly like the original behavior.
+  const currentYear = useSyncExternalStore<number | "">(
+    () => () => {},
+    () => new Date().getFullYear(),
+    () => ""
+  );
 
   const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -180,7 +184,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-gray-500">
-            © {currentYear ?? ""} StudioSpace. All rights reserved.
+            © {currentYear} StudioSpace. All rights reserved.
           </p>
 
           <p className="text-xs text-gray-500">

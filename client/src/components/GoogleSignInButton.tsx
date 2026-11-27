@@ -36,16 +36,19 @@ export default function GoogleSignInButton() {
   const [scriptReady, setScriptReady] = useState(false);
   const [error, setError] = useState("");
 
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  // Derived during render (not in an effect) so no setState happens
+  // synchronously inside the effect below.
+  const configError = clientId ? "" : "Google Sign-In is not configured.";
+
   useEffect(() => {
-    if (!scriptReady || !buttonRef.current) return;
+    if (!scriptReady || !buttonRef.current || !clientId) return;
 
     const google = (window as GoogleWindow).google;
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-    if (!google || !clientId) {
-      setError("Google Sign-In is not configured.");
-      return;
-    }
+    // Without the Google SDK there is nothing to render; `configError`
+    // already covers a missing client ID.
+    if (!google) return;
 
     google.accounts.id.initialize({
       client_id: clientId,
@@ -88,7 +91,7 @@ export default function GoogleSignInButton() {
       shape: "rectangular",
       width: 320,
     });
-  }, [scriptReady]);
+  }, [scriptReady, clientId]);
 
   return (
     <div className="mt-5">
@@ -100,9 +103,9 @@ export default function GoogleSignInButton() {
 
       <div ref={buttonRef} className="flex justify-center" />
 
-      {error && (
+      {(error || configError) && (
         <p className="mt-3 text-center text-sm text-red-600">
-          {error}
+          {error || configError}
         </p>
       )}
     </div>
