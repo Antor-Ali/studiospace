@@ -23,16 +23,18 @@ export default function FeaturedStudios() {
   useEffect(() => {
     const fetchStudios = async () => {
       try {
-        const api = process.env.NEXT_PUBLIC_API_URL;
+        const api =
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://localhost:5000/api";
 
-        const response = await fetch(`${api}/studios`);
+        const response = await fetch(`${api}/studios?limit=6`);
 
         if (!response.ok) throw new Error("Failed to fetch studios");
 
         const result = await response.json();
 
         setStudios(
-          [...(result.data || [])]
+          [...(result.studios || [])]
             .sort((a: Studio, b: Studio) => b.rating - a.rating)
             .slice(0, 6)
         );
@@ -104,7 +106,7 @@ export default function FeaturedStudios() {
 
                 <div className="studio-bottom">
                   <div>
-                    <strong>${studio.hourlyRate}</strong>
+                    <strong>৳{studio.hourlyRate}</strong>
                     <span> / hr</span>
                   </div>
 
