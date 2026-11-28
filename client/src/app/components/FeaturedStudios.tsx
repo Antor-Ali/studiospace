@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Star } from "lucide-react";
+import WishlistButton from "@/components/WishlistButton";
 
 interface Studio {
   _id: string;
@@ -89,6 +90,9 @@ export default function FeaturedStudios() {
               <div className="studio-image">
                 <img src={studio.imageUrl} alt={studio.title} />
                 <span className="category-badge">{studio.category}</span>
+                <div className="absolute right-3 top-3">
+                  <WishlistButton studioId={studio._id} />
+                </div>
               </div>
 
               <div className="studio-info">

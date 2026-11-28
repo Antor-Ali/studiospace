@@ -8,6 +8,7 @@ import { Search, MapPin, SlidersHorizontal, Star } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/app/components/Navbar";
 import EmptyState from "@/app/components/EmptyState";
+import WishlistButton from "@/components/WishlistButton";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
@@ -282,6 +283,10 @@ function ExploreStudiosContent() {
                       <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-600 shadow">
                         {studio.category}
                       </span>
+
+                      <div className="absolute right-4 top-4">
+                        <WishlistButton studioId={studio._id} />
+                      </div>
                     </div>
 
                     <div className="p-5">
