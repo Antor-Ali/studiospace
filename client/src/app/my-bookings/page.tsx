@@ -40,6 +40,8 @@ export default function MyBookingsPage() {
 
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancelId, setCancelId] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   const fetchBookings = useCallback(async () => {
     try {
@@ -87,13 +89,9 @@ export default function MyBookingsPage() {
   }, [authLoading, user, router, fetchBookings]);
 
   const cancelBooking = async (bookingId: string) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this booking request?"
-    );
-
-    if (!confirmed) return;
-
     try {
+      setCancelling(true);
+
       const response = await fetch(
         `${API_URL}/bookings/${bookingId}/cancel`,
         {
@@ -109,12 +107,15 @@ export default function MyBookingsPage() {
       }
 
       toast.success("Booking cancelled successfully.");
+      setCancelId(null);
       setLoading(true);
       fetchBookings();
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong."
       );
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -278,16 +279,16 @@ export default function MyBookingsPage() {
                             View Studio
                           </Link>
 
-                          {booking.status === "Pending" && (
-                            <button
-                              type="button"
-                              onClick={() => cancelBooking(booking._id)}
-                              className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
-                            >
-                              <XCircle className="h-4 w-4" />
-                              Cancel Request
-                            </button>
-                          )}
+                              {booking.status === "Pending" && (
+                                <button
+                                  type="button"
+                                  onClick={() => setCancelId(booking._id)}
+                                  className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                  Cancel Request
+                                </button>
+                              )}
                         </div>
                       </div>
                     </div>
@@ -298,6 +299,46 @@ export default function MyBookingsPage() {
           )}
         </div>
       </main>
+
+      {cancelId && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancel-title"
+            className="w-full max-w-md rounded-2xl bg-white p-7 shadow-xl"
+          >
+            <h2 id="cancel-title" className="text-xl font-bold">
+              Cancel this booking?
+            </h2>
+
+            <p className="mt-3 text-gray-600">
+              The host will be notified that you no longer need this slot.
+              This action cannot be undone.
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setCancelId(null)}
+                disabled={cancelling}
+                className="rounded-lg border px-5 py-2"
+              >
+                Keep booking
+              </button>
+
+              <button
+                type="button"
+                onClick={() => cancelBooking(cancelId)}
+                disabled={cancelling}
+                className="rounded-lg bg-red-600 px-5 py-2 font-semibold text-white disabled:opacity-60"
+              >
+                {cancelling ? "Cancelling..." : "Cancel booking"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
