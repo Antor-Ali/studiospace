@@ -49,6 +49,7 @@ export const googleLogin = async (req: Request, res: Response) => {
         name: payload.name || "Google User",
         email,
         password: hashedPassword,
+        photoURL: payload.picture || "",
       });
     }
 
@@ -72,6 +73,7 @@ export const googleLogin = async (req: Request, res: Response) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        photoURL: user.photoURL || "",
         role: user.role,
       },
     });

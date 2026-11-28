@@ -30,6 +30,7 @@ router.get("/me", protect, async (req: AuthRequest, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        photoURL: user.photoURL || "",
         role: user.role,
       },
     });

@@ -5,6 +5,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
+  photoURL?: string;
   role: "user" | "admin";
 }
 
@@ -26,6 +27,11 @@ const userSchema = new Schema<IUser>(
       type: String,
       required: true,
       select: false,
+    },
+    photoURL: {
+      type: String,
+      trim: true,
+      default: "",
     },
     role: {
       type: String,

@@ -24,12 +24,32 @@ const cookieOptions = {
 
 export const register = async (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, photoURL } = req.body;
 
     if (!name?.trim() || !email?.trim() || !password) {
       return res.status(400).json({
         message: "Name, email and password are required.",
       });
+    }
+
+    if (photoURL !== undefined && photoURL !== null && photoURL !== "") {
+      if (typeof photoURL !== "string" || photoURL.length > 2048) {
+        return res.status(400).json({
+          message: "Photo URL must be a valid link under 2048 characters.",
+        });
+      }
+
+      try {
+        const parsed = new URL(photoURL.trim());
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("unsupported protocol");
+        }
+      } catch {
+        return res.status(400).json({
+          message: "Photo URL must be a valid HTTP or HTTPS link.",
+        });
+      }
     }
 
     if (
@@ -58,6 +78,8 @@ export const register = async (req: Request, res: Response) => {
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
+      photoURL:
+        typeof photoURL === "string" ? photoURL.trim() : "",
     });
 
     const token = createToken(user._id.toString());
@@ -70,6 +92,7 @@ export const register = async (req: Request, res: Response) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        photoURL: user.photoURL || "",
         role: user.role,
       },
     });
@@ -122,6 +145,7 @@ export const login = async (req: Request, res: Response) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        photoURL: user.photoURL || "",
         role: user.role,
       },
     });
