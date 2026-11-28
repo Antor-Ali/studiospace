@@ -12,6 +12,7 @@ import bookingRoutes from "./routes/bookingRoutes";
 import reviewRoutes from "./routes/reviewRoutes";
 import newsletterRoutes from "./routes/newsletterRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
+import wishlistRoutes from "./routes/wishlistRoutes";
 
 dotenv.config();
 
@@ -46,6 +47,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/wishlist", wishlistRoutes);
 
 // Welcome route
 app.get("/", (_req, res) => {
