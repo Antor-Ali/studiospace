@@ -54,9 +54,10 @@ export default function GoogleSignInButton() {
       client_id: clientId,
       callback: async (response) => {
         try {
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+          const apiUrl =
+            process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-          const result = await fetch(`${apiUrl}/auth/google`, {
+          const result = await fetch(`${apiUrl.replace(/\/$/, "")}/auth/google`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
