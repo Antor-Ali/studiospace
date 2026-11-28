@@ -3,7 +3,7 @@ import Navbar from "@/app/components/Navbar";
 import HeroSlider from "@/app/components/HeroSlider";
 import FeaturedStudios from "@/app/components/FeaturedStudios";
 import Categories from "@/app/components/Categories";
-// import HowItWorks from "@/app/components/HowItWorks";
+import HowItWorks from "@/app/components/HowIworks";
 import HostGuarantee from "@/app/components/HostGuarantee";
 // import Footer from "@/app/components/Footer"
 
@@ -16,7 +16,7 @@ export default function Home() {
         <HeroSlider />
         <FeaturedStudios />
         <Categories />
-        {/* <HowItWorks /> */}
+        <HowItWorks />
         <HostGuarantee />
       </main>
       {/* <Footer/> */}
