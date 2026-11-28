@@ -15,6 +15,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  photoURL?: string;
   role: "user" | "admin";
 }
 
@@ -25,7 +26,8 @@ interface AuthContextType {
   register: (
     name: string,
     email: string,
-    password: string
+    password: string,
+    photoURL?: string
   ) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -82,13 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (
     name: string,
     email: string,
-    password: string
+    password: string,
+    photoURL?: string
   ) => {
     const response = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, photoURL }),
     });
 
     const data = await response.json();
