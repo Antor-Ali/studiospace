@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
+import path from "path";
 import connectDB from "./config/db";
 
 import studioRoutes from "./routes/studioRoutes";
@@ -10,6 +11,7 @@ import authRoutes from "./routes/authRoutes";
 import bookingRoutes from "./routes/bookingRoutes";
 import reviewRoutes from "./routes/reviewRoutes";
 import newsletterRoutes from "./routes/newsletterRoutes";
+import uploadRoutes from "./routes/uploadRoutes";
 
 dotenv.config();
 
@@ -24,8 +26,18 @@ app.use(
   })
 );
 
-app.use(express.json());
+// Base64 image uploads can exceed the default 100 KB JSON limit.
+app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
+
+// Uploaded studio images (local fallback when imgbb is not configured).
+app.use(
+  "/uploads",
+  express.static(path.join(process.cwd(), "uploads"), {
+    maxAge: "7d",
+    immutable: true,
+  })
+);
 
 // API Routes
 app.use("/api/studios", studioRoutes);
@@ -33,6 +45,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/upload", uploadRoutes);
 
 // Welcome route
 app.get("/", (_req, res) => {
