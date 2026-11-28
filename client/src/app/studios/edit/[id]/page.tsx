@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
+import ImageUpload from "@/components/ImageUpload";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
@@ -408,20 +409,12 @@ export default function EditStudioPage() {
             </div>
 
             <div>
-              <label className="mb-2 block font-medium">
-                Main studio image URL *
-              </label>
-              <input
-                required
-                type="url"
+              <ImageUpload
+                label="Main studio image *"
                 value={form.imageUrl}
-                onChange={(e) => updateField("imageUrl", e.target.value)}
-                placeholder="https://example.com/studio-image.jpg"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3"
+                onChange={(url) => updateField("imageUrl", url)}
+                hint="Upload a photo of your studio, or paste an image URL."
               />
-              <p className="mt-2 text-xs text-gray-500">
-                This will be the main image displayed for your studio.
-              </p>
             </div>
 
             <div>
