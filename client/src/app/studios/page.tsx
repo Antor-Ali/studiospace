@@ -1,8 +1,9 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Search, MapPin, SlidersHorizontal, Star } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/app/components/Navbar";
@@ -27,11 +28,16 @@ interface Studio {
 
 type SortOption = "newest" | "price-low" | "price-high" | "rating";
 
-export default function ExploreStudiosPage() {
+function ExploreStudiosContent() {
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category") || "";
+
   const [studios, setStudios] = useState<Studio[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState(
+    categoryParam || "All"
+  );
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [error, setError] = useState("");
 
@@ -320,5 +326,19 @@ export default function ExploreStudiosPage() {
         </section>
       </main>
     </>
+  );
+}
+
+export default function ExploreStudiosPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#f8f8f6]">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-orange-200 border-t-orange-500" />
+        </main>
+      }
+    >
+      <ExploreStudiosContent />
+    </Suspense>
   );
 }
