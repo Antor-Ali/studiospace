@@ -14,7 +14,9 @@ export default function RegisterPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [photoURL, setPhotoURL] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -25,17 +27,32 @@ export default function RegisterPage() {
       !/[A-Z]/.test(password) ||
       !/[a-z]/.test(password)
     ) {
-      toast.error(
-        "Use at least 6 characters, including uppercase and lowercase letters."
-      );
+      const message =
+        "Use at least 6 characters, including uppercase and lowercase letters.";
+      setPasswordError(message);
+      toast.error(message);
       return;
+    }
+
+    setPasswordError("");
+
+    if (photoURL.trim()) {
+      try {
+        const parsed = new URL(photoURL.trim());
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("unsupported protocol");
+        }
+      } catch {
+        toast.error("Photo URL must be a valid HTTP or HTTPS link.");
+        return;
+      }
     }
 
     try {
       setLoading(true);
-      await register(name, email, password);
+      await register(name, email, password, photoURL.trim());
       toast.success("Account created successfully!");
-      router.push("/");
+      router.push("/login");
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Registration failed."
@@ -89,19 +106,48 @@ export default function RegisterPage() {
 
           <div>
             <label className="mb-2 block font-medium text-gray-700">
+              Photo URL
+            </label>
+            <input
+              type="url"
+              value={photoURL}
+              onChange={(e) => setPhotoURL(e.target.value)}
+              placeholder="https://example.com/your-photo.jpg"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#ff6b35]"
+            />
+            <p className="mt-2 text-xs text-gray-500">
+              Optional. Used as your profile avatar.
+            </p>
+          </div>
+
+          <div>
+            <label className="mb-2 block font-medium text-gray-700">
               Password
             </label>
             <input
               required
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (passwordError) setPasswordError("");
+              }}
               placeholder="Create a password"
+              aria-invalid={Boolean(passwordError)}
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#ff6b35]"
             />
-            <p className="mt-2 text-xs text-gray-500">
-              Minimum 6 characters, with uppercase and lowercase letters.
-            </p>
+            {passwordError ? (
+              <p
+                role="alert"
+                className="mt-2 text-xs font-medium text-red-600"
+              >
+                {passwordError}
+              </p>
+            ) : (
+              <p className="mt-2 text-xs text-gray-500">
+                Minimum 6 characters, with uppercase and lowercase letters.
+              </p>
+            )}
           </div>
           <div className="my-5 flex items-center gap-3">
   <div className="h-px flex-1 bg-gray-300" />
