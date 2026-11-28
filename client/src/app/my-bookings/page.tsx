@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import Navbar from "@/app/components/Navbar";
 import { useAuth } from "@/context/AuthContext";
 import ReviewForm from "@/components/ReviewForm";
+import InvoiceButton from "@/components/InvoiceButton";
 import EmptyState from "@/app/components/EmptyState";
 
 interface Booking {
@@ -272,6 +273,15 @@ export default function MyBookingsPage() {
                         </div>
 
                         <div className="flex flex-wrap gap-2">
+                          {(booking.status === "Confirmed" ||
+                            booking.status === "Completed") && (
+                            <InvoiceButton
+                              booking={booking}
+                              renterName={user.name}
+                              renterEmail={user.email}
+                            />
+                          )}
+
                           <Link
                             href={`/studios/${booking.studioId}`}
                             className="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-indigo-50"
