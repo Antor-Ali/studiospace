@@ -11,6 +11,7 @@ StudioSpace is the frontend of a peer-to-peer marketplace where creators, filmma
 - **Full booking flow**: browse → filter/search/sort → studio details with gallery, amenities, host info, and reviews → booking modal with double-booking protection → manage/cancel reservations in My Bookings
 - **Complete host CRUD**: Add Studio (with drag-and-drop image upload), My Listings, Edit (`/studios/edit/[id]`), and Delete with a custom confirmation modal
 - **Auth**: email/password registration with live password-rule validation (6+ chars, upper + lower case), Google Sign-In, JWT stored in HTTPOnly cookies so logged-in users stay logged in when reloading any private route
+- **Optional extras**: heart-icon wishlist saved to MongoDB, and a downloadable PDF booking invoice for confirmed/completed reservations
 - **Modern UX everywhere**: Sonner toasts for every success/error, branded skeleton loaders during fetches, custom 404 page, friendly empty states with CTAs, light/dark theme toggle, and fully responsive layouts (no `alert()` or Lorem ipsum anywhere)
 
 ## Tech Stack
