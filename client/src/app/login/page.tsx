@@ -74,6 +74,19 @@ export default function LoginPage() {
               placeholder="Enter your password"
               className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-[#ff6b35]"
             />
+            <div className="mt-2 text-right">
+              <button
+                type="button"
+                onClick={() =>
+                  toast.info(
+                    "Password reset is not available yet. Please contact support."
+                  )
+                }
+                className="text-xs font-semibold text-[#ff6b35] hover:underline"
+              >
+                Forgot password?
+              </button>
+            </div>
           </div>
       <div className="my-5 flex items-center gap-3">
   <div className="h-px flex-1 bg-gray-300" />
