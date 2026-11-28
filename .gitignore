@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js client
+client/.next/
+client/out/
+next-env.d.ts
+
+# TypeScript build output
+server/dist/
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Uploaded studio images
+server/uploads/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
