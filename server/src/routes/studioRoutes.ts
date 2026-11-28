@@ -152,11 +152,19 @@ const pickStudioFields = (
 };
 
 // GET /api/studios
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
   try {
+    // Optional ?limit=6 for the homepage "Featured Studios" section,
+    // which requires a MongoDB .limit(6) query.
+    const requested = Number.parseInt(String(req.query.limit), 10);
+    const limit =
+      Number.isFinite(requested) && requested > 0
+        ? Math.min(requested, 100)
+        : 100;
+
     const studios = await Studio.find()
       .sort({ createdAt: -1 })
-      .limit(100);
+      .limit(limit);
 
     return res.status(200).json({ studios });
   } catch (error) {
