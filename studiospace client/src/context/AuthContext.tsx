@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -27,14 +26,12 @@ interface AuthContextType {
     name: string,
     email: string,
     password: string,
-    photoURL?: string
+    photoURL?: string,
   ) => Promise<void>;
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -73,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     const data = await response.json();
-
+    console.log(data);
     if (!response.ok) {
       throw new Error(data.message || "Login failed.");
     }
@@ -85,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     name: string,
     email: string,
     password: string,
-    photoURL?: string
+    photoURL?: string,
   ) => {
     const response = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
@@ -117,9 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, loading, login, register, logout }}
-    >
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

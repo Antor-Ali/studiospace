@@ -1,4 +1,3 @@
-
 import { Router, Request } from "express";
 import mongoose from "mongoose";
 import Studio from "../models/Studio";
@@ -49,17 +48,12 @@ const isValidImageUrl = (value: unknown): value is string => {
   }
 };
 
-const normalizeImages = (
-  value: unknown
-): string[] | null => {
+const normalizeImages = (value: unknown): string[] | null => {
   if (value === undefined) {
     return [];
   }
 
-  if (
-    !Array.isArray(value) ||
-    value.length > MAX_GALLERY_IMAGES
-  ) {
+  if (!Array.isArray(value) || value.length > MAX_GALLERY_IMAGES) {
     return null;
   }
 
@@ -82,7 +76,7 @@ const normalizeImages = (
 
 const pickStudioFields = (
   body: Record<string, unknown>,
-  creating = false
+  creating = false,
 ): {
   data: Record<string, unknown>;
   error?: string;
@@ -129,9 +123,7 @@ const pickStudioFields = (
   if (result.amenities !== undefined) {
     if (
       !Array.isArray(result.amenities) ||
-      !result.amenities.every(
-        (item) => typeof item === "string"
-      )
+      !result.amenities.every((item) => typeof item === "string")
     ) {
       return {
         data: {},
@@ -143,7 +135,7 @@ const pickStudioFields = (
       ...new Set(
         (result.amenities as string[])
           .map((item) => item.trim())
-          .filter(Boolean)
+          .filter(Boolean),
       ),
     ];
   }
@@ -162,9 +154,7 @@ router.get("/", async (req, res) => {
         ? Math.min(requested, 100)
         : 100;
 
-    const studios = await Studio.find()
-      .sort({ createdAt: -1 })
-      .limit(limit);
+    const studios = await Studio.find().sort({ createdAt: -1 }).limit(limit);
 
     return res.status(200).json({ studios });
   } catch (error) {
@@ -233,10 +223,7 @@ router.post("/", protect, async (req: AuthRequest, res) => {
       });
     }
 
-    const { data, error } = pickStudioFields(
-      req.body,
-      true
-    );
+    const { data, error } = pickStudioFields(req.body, true);
 
     if (error) {
       return res.status(400).json({ message: error });
@@ -308,7 +295,7 @@ router.put(
         message: "Unable to update studio.",
       });
     }
-  }
+  },
 );
 
 // DELETE /api/studios/:id
@@ -346,7 +333,7 @@ router.delete(
         message: "Unable to delete studio.",
       });
     }
-  }
+  },
 );
 
 export default router;

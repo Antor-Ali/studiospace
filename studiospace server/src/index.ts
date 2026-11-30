@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -20,11 +19,23 @@ const app = express();
 
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:3000",
+  "https://studiospace-client-gray-five.vercel.app",
+];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
-  })
+  }),
 );
 
 // Base64 image uploads can exceed the default 100 KB JSON limit.
@@ -37,7 +48,7 @@ app.use(
   express.static(path.join(process.cwd(), "uploads"), {
     maxAge: "7d",
     immutable: true,
-  })
+  }),
 );
 
 // API Routes

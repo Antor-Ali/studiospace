@@ -1,11 +1,10 @@
-
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User";
 
 const createToken = (userId: string): string => {
-  const secret = process.env.JWT_SECRET;
+  const secret = "JWT_SECRET";
 
   if (!secret) {
     throw new Error("JWT_SECRET is missing");
@@ -13,15 +12,63 @@ const createToken = (userId: string): string => {
 
   return jwt.sign({ userId }, secret, { expiresIn: "7d" });
 };
-
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" as const : "lax" as const,
+  secure: true,
+  sameSite: "none" as const,
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: "/",
 };
 
+export const login = async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email?.trim() || !password) {
+      return res.status(400).json({
+        message: "Email and password are required.",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select("+password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: "Invalid email or password.",
+      });
+    }
+
+    const token = createToken(user._id.toString());
+
+    res.cookie("token", token, cookieOptions);
+
+    return res.status(200).json({
+      message: "Login successful.",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        photoURL: user.photoURL || "",
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    return res.status(500).json({
+      message: "Unable to log in right now.",
+    });
+  }
+};
 export const register = async (req: Request, res: Response) => {
   try {
     const { name, email, password, photoURL } = req.body;
@@ -58,7 +105,8 @@ export const register = async (req: Request, res: Response) => {
       !/[a-z]/.test(password)
     ) {
       return res.status(400).json({
-        message: "Password must contain at least 6 characters, including uppercase and lowercase letters.",
+        message:
+          "Password must contain at least 6 characters, including uppercase and lowercase letters.",
       });
     }
 
@@ -78,8 +126,7 @@ export const register = async (req: Request, res: Response) => {
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      photoURL:
-        typeof photoURL === "string" ? photoURL.trim() : "",
+      photoURL: typeof photoURL === "string" ? photoURL.trim() : "",
     });
 
     const token = createToken(user._id.toString());
@@ -100,59 +147,6 @@ export const register = async (req: Request, res: Response) => {
     console.error("Registration error:", error);
     return res.status(500).json({
       message: "Unable to register right now.",
-    });
-  }
-};
-
-export const login = async (req: Request, res: Response) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email?.trim() || !password) {
-      return res.status(400).json({
-        message: "Email and password are required.",
-      });
-    }
-
-    const user = await User.findOne({
-      email: email.trim().toLowerCase(),
-    }).select("+password");
-
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid email or password.",
-      });
-    }
-
-    const passwordMatches = await bcrypt.compare(
-      password,
-      user.password
-    );
-
-    if (!passwordMatches) {
-      return res.status(401).json({
-        message: "Invalid email or password.",
-      });
-    }
-
-    const token = createToken(user._id.toString());
-
-    res.cookie("token", token, cookieOptions);
-
-    return res.status(200).json({
-      message: "Login successful.",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        photoURL: user.photoURL || "",
-        role: user.role,
-      },
-    });
-  } catch (error) {
-    console.error("Login error:", error);
-    return res.status(500).json({
-      message: "Unable to log in right now.",
     });
   }
 };
